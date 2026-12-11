@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><title>সার্চ ব্রাউজার ও ইউজার এজেন্ট</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#161a23;--mu:#667085;--ac:#2563eb;--rd:#dc2626;--bd:#dde2ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1320;--card:#181d2e;--tx:#eef1f8;--mu:#97a0b8;--ac:#6b9bff;--rd:#f87171;--bd:#2a3150;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1320;--card:#181d2e;--tx:#eef1f8;--mu:#97a0b8;--ac:#6b9bff;--rd:#f87171;--bd:#2a3150;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans Bengali",system-ui,sans-serif;min-height:100vh}
+.top{display:flex;justify-content:flex-end;padding:10px}
+.sbox{display:flex;gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:5px;max-width:100%;box-shadow:0 2px 10px #0002}
+.sbox select,.sbox input{border:0;background:transparent;color:var(--tx);font:inherit;padding:8px;outline:0}
+.sbox input{width:200px;min-width:0;border-left:1px solid var(--bd)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 12px;background:var(--ac);color:#fff}
+button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button.d{background:transparent;color:var(--rd);border:1px solid var(--rd)}
+main{max-width:760px;margin:0 auto;padding:10px 14px 40px}
+h1{font-size:1.3rem;margin:.4em 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.row select{flex:1;min-width:140px;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit}
+.seg{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.seg button{border-radius:0;background:transparent;color:var(--tx)}.seg button.on{background:var(--ac);color:#fff}
+.ua{word-break:break-all;font:12px/1.5 ui-monospace,monospace;background:var(--bg);padding:10px;border-radius:10px;border:1px dashed var(--bd)}
+.mu{color:var(--mu);font-size:.85rem}
+label{display:flex;gap:6px;align-items:center}
+.it{padding:10px 0;border-bottom:1px solid var(--bd)}.it:last-child{border:0}
+.it .ua{margin-bottom:6px}
+</style></head><body>
+<div class="top"><div class="sbox">
+<select id="eng" aria-label="সার্চ ইঞ্জিন"></select>
+<input id="q" placeholder="সার্চ করুন…" aria-label="সার্চ">
+<button id="go">সার্চ</button></div></div>
+<main>
+<h1>📱 মোবাইল ইউজার এজেন্ট সার্চ</h1>
+<div class="card">
+<div class="row"><select id="cty" aria-label="দেশ"></select>
+<div class="seg"><button data-p="android" class="on">Android</button><button data-p="ios">iOS</button><button data-p="all">দুটোই</button></div></div>
+<b>বর্তমান নির্বাচিত</b>
+<div class="ua" id="ua">কিছু নির্বাচন করা হয়নি</div>
+<div class="row"><button class="g" id="cp">কপি</button><button class="d" id="dcur">🗑 এটি ডিলিট করুন</button><button class="g" id="clr">🧹 ডেটা ক্লিয়ার</button></div>
+<div class="row"><label><input type="checkbox" id="auto"> প্রতি সার্চে নতুন র‍্যান্ডম</label><label><input type="checkbox" id="adel"> সার্চের পর অটো ডিলিট</label></div>
+<div class="mu" id="cnt"></div>
+</div>
+<div class="card"><div class="row"><b style="flex:1">র‍্যান্ডম তালিকা (বেছে নিন)</b><button id="rnd">🎲 নতুন ১০টি</button></div><div id="list"></div></div>
+<div class="card mu">ডিলিট করা ইউজার এজেন্ট আর কখনো দেখানো হবে না (এই ব্রাউজারে সেভ থাকে)। "ডেটা ক্লিয়ার" ডিলিট তালিকা মোছে না।
+<div class="row"><button class="g" id="rst">ডিলিট তালিকা রিসেট (এই দেশ)</button></div>
+⚠️ ওয়েবপেজ ব্রাউজারের আসল User-Agent বদলাতে পারে না। স্ট্রিং কপি করে UA-সুইচার এক্সটেনশন বা DevTools এ বসান।</div>
+</main>
+<script>
+const E={"Google":"https://www.google.com/search?q=","Bing":"https://www.bing.com/search?q=","DuckDuckGo":"https://duckduckgo.com/?q=","Yahoo":"https://search.yahoo.com/search?p=","Brave":"https://search.brave.com/search?q=","Yandex":"https://yandex.com/search/?text=","Ecosia":"https://www.ecosia.org/search?q=","Startpage":"https://www.startpage.com/do/search?q=","Baidu":"https://www.baidu.com/s?wd="};
+const C={"বাংলাদেশ":["SM-A546E:13","SM-M346B:13","Infinix X6711:13","TECNO CK7n:12","Redmi 12:13","RMX3771:13","CPH2487:13","V2250:13"],
+"ভারত":["SM-M546B:13","Redmi Note 12:13","RMX3630:13","CPH2451:13","V2231:13","moto g73:13","iQOO Z7:13","Nothing A063:13"],
+"যুক্তরাষ্ট্র":["Pixel 8:14","Pixel 7a:14","SM-S918U:14","SM-A536U:13","moto g stylus:13","OnePlus 11:14","SM-F946U:14","Pixel 6:13"],
+"যুক্তরাজ্য":["Pixel 8 Pro:14","SM-S911B:14","SM-A346B:13","OnePlus Nord 3:13","Pixel 7:14","Xperia 5 V:14","CPH2569:13","SM-G991B:13"],
+"জার্মানি":["SM-S921B:14","Pixel 8:14","SM-A546B:13","Fairphone 5:13","Xperia 1 V:13","2210132G:13","SM-G998B:13","Pixel 6a:13"],
+"ফ্রান্স":["SM-S918B:14","Pixel 7:14","SM-A346B:13","CPH2451:13","Redmi Note 11:12","Xperia 10 V:13","SM-A528B:13","moto g84:13"],
+"ব্রাজিল":["SM-A055M:13","moto g54:13","Redmi 12C:13","SM-M135M:13","moto e13:13","Infinix X669:12","SM-S916B:14","RMX3710:13"],
+"ইন্দোনেশিয়া":["SM-A145F:13","Redmi Note 12:13","CPH2565:13","V2247:13","Infinix X6837:13","RMX3511:12","SM-M236B:13","TECNO KI5k:12"],
+"জাপান":["SC-51D:13","SO-51D:13","SM-S918Q:14","Pixel 8:14","SH-53D:13","A301SO:13","Pixel 7a:14","SM-A546Q:13"],
+"তুরস্ক":["SM-A546B:13","Redmi Note 12:13","SM-S918B:14","CPH2461:13","Pixel 7:14","SM-A245F:13","Reeder S19:12","GM 24:13"]};
+const PER=2500;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const cache={};
+function gen(ci){if(cache[ci])return cache[ci];const name=Object.keys(C)[ci],r=rng(ci*7919+13),ri=(a,b)=>a+Math.floor(r()*(b-a+1)),pk=a=>a[Math.floor(r()*a.length)];
+ const A=new Set(),I=new Set();let g=0;
+ while(A.size<PER&&g++<400000){const[m,v]=pk(C[name]).split(":");A.add(`Mozilla/5.0 (Linux; Android ${v}; ${m}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${ri(108,126)}.0.${ri(4000,6700)}.${ri(0,199)} Mobile Safari/537.36`)}
+ const B=["15E148","19H12","20G75","21A329","21E236","21F90","22A3354","22B83"];g=0;
+ while(I.size<PER&&g++<600000){const M=ri(15,18),mi=ri(0,7),pa=ri(0,3),os=`${M}_${mi}`+(pa?`_${pa}`:""),b=`Mozilla/5.0 (iPhone; CPU iPhone OS ${os} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)`,k=r(),bu=pk(B);
+  if(k<.25)I.add(`${b} Version/${M}.${mi}${pa?"."+pa:""} Mobile/${bu} Safari/604.1`);
+  else if(k<.55)I.add(`${b} CriOS/${ri(108,126)}.0.${ri(4000,6700)}.${ri(0,199)} Mobile/${bu} Safari/604.1`);
+  else if(k<.8)I.add(`${b} FxiOS/${ri(100,128)}.${ri(0,3)} Mobile/${bu} Safari/605.1.15`);
+  else I.add(`${b} EdgiOS/${ri(110,126)}.0.${ri(1500,2700)}.${ri(10,99)} Version/${M}.0 Mobile/${bu} Safari/604.1`)}
+ return cache[ci]=[...A,...I]}
+const $=id=>document.getElementById(id);
+const L={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let plat="android",cur=null,cands=[];
+const ci=()=>$("cty").selectedIndex,dk=()=>"del"+ci();
+function dels(){try{return new Set(JSON.parse(L.get(dk())||"[]"))}catch(e){return new Set()}}
+function saveDels(s){L.set(dk(),JSON.stringify([...s]))}
+function ids(){const d=dels(),a=[],lo=plat==="ios"?PER:0,hi=plat==="android"?PER:PER*2;for(let i=lo;i<hi;i++)if(!d.has(i))a.push(i);return a}
+function stat(){const d=dels();$("cnt").textContent=`${$("cty").value}: মোট ৫০০০, ডিলিট ${d.size}, বাকি ${5000-d.size} | নির্বাচিত ধরনে বাকি ${ids().length}`}
+function render(){const u=gen(ci());$("ua").textContent=cur!==null?u[cur]:"কিছু নির্বাচন করা হয়নি";$("dcur").style.display=cur!==null?"":"none";
+ $("list").innerHTML="";if(!cands.length)$("list").textContent="কোনো ইউজার এজেন্ট বাকি নেই";
+ cands.forEach(i=>{const d=document.createElement("div");d.className="it";d.innerHTML='<div class="ua"></div><button>✔ নির্বাচন</button> <button class="d">🗑 ডিলিট</button>';
+  d.firstChild.textContent=u[i];const[b1,b2]=d.querySelectorAll("button");b1.onclick=()=>{cur=i;render()};b2.onclick=()=>del(i);$("list").appendChild(d)});stat()}
+function roll(){const a=ids(),o=[];for(let n=0;n<10&&a.length;n++){o.push(a.splice(Math.floor(Math.random()*a.length),1)[0])}cands=o;render()}
+function del(i){const s=dels();s.add(i);saveDels(s);if(cur===i)cur=null;cands=cands.filter(x=>x!==i);if(cands.length<10)roll();else render()}
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{plat=b.dataset.p;document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));cur=null;roll()});
+Object.keys(E).forEach(e=>$("eng").add(new Option(e,e)));Object.keys(C).forEach(c=>$("cty").add(new Option(c,c)));
+const se=L.get("eng");if(se&&E[se])$("eng").value=se;$("eng").onchange=()=>L.set("eng",$("eng").value);
+$("cty").onchange=()=>{cur=null;roll()};$("rnd").onclick=roll;$("dcur").onclick=()=>{if(cur!==null)del(cur)};
+$("rst").onclick=()=>{saveDels(new Set());roll()};
+$("cp").onclick=async()=>{if(cur===null)return;const t=gen(ci())[cur];try{window.AndroidBridge?AndroidBridge.copy(t):await navigator.clipboard.writeText(t);$("cp").textContent="কপি হয়েছে ✓"}catch(e){const r=document.createRange();r.selectNodeContents($("ua"));getSelection().removeAllRanges();getSelection().addRange(r);$("cp").textContent="সিলেক্ট হয়েছে"}setTimeout(()=>$("cp").textContent="কপি",1800)};
+$("clr").onclick=()=>{try{const k=[];for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(!/^del\d+$/.test(n)&&n!=="eng")k.push(n)}k.forEach(n=>localStorage.removeItem(n));sessionStorage.clear()}catch(e){}
+ document.cookie.split(";").forEach(c=>{const n=c.split("=")[0].trim();if(n)document.cookie=n+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/"});
+ $("q").value="";cur=null;roll();$("clr").textContent="ক্লিয়ার হয়েছে ✓";setTimeout(()=>$("clr").textContent="🧹 ডেটা ক্লিয়ার",1800)};
+function search(){const q=$("q").value.trim();if(!q){$("q").focus();return}
+ if(cur===null||$("auto").checked){const a=ids();if(a.length)cur=a[Math.floor(Math.random()*a.length)]}
+ const used=cur;(function(u){window.AndroidBridge?AndroidBridge.open(u):window.open(u,"_blank","noopener")})(E[$("eng").value]+encodeURIComponent(q));
+ if($("adel").checked&&used!==null)del(used);else render()}
+$("go").onclick=search;$("q").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
+roll();
+</script></body></html>
